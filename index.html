@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Musik — Latar Pink Bergaya</title>
+<style>
+  :root{
+    --pink-1: #ffd6e8;
+    --pink-2: #ffb6d5;
+    --accent: #d63384;
+    --muted: #3b2a2a;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: Inter, Poppins, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    background: linear-gradient(180deg, var(--pink-1) 0%, var(--pink-2) 100%);
+    color: var(--muted);
+    overflow:hidden;
+  }
+
+  /* Stage wrapper */
+  .stage{
+    position:relative;
+    width:100%;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* Scene box */
+  .scene {
+    width:100%;
+    max-width:1100px;
+    height:70vh;
+    position:relative;
+    overflow:visible;
+    display:block;
+    margin: 0 auto;
+  }
+
+  /* Sky elements */
+  .sun {
+    position:absolute;
+    top:8%;
+    left:12%;
+    width:160px;
+    height:160px;
+    background: radial-gradient(circle at 30% 30%, #fff7f9 0%, #ffd0e6 40%, #ff9fc5 100%);
+    border-radius:50%;
+    filter: blur(6px);
+    box-shadow: 0 0 40px rgba(255,150,200,0.6);
+    transform:translateZ(0);
+    animation: floatSun 8s ease-in-out infinite;
+  }
+  @keyframes floatSun{
+    0%{ transform:translateY(0) }
+    50%{ transform:translateY(-8px) }
+    100%{ transform:translateY(0) }
+  }
+
+  /* Clouds (parallax) */
+  .cloud{
+    position:absolute;
+    top:12%;
+    left:65%;
+    width:220px;
+    height:80px;
+    background: rgba(255,255,255,0.85);
+    border-radius:50px;
+    filter: blur(1px);
+    box-shadow: 20px 10px 30px rgba(255,150,200,0.12);
+    animation: cloudMove 20s linear infinite;
+    opacity:0.95;
+  }
+  .cloud:before, .cloud:after{
+    content:"";
+    position:absolute;
+    background:inherit;
+    width:120px;
+    height:70px;
+    border-radius:50px;
+    top:-20px;
+    left:10px;
+    opacity:0.95;
+  }
+  .cloud.small { width:140px; height:50px; top:8%; left:10%; animation-duration:26s; opacity:0.9; }
+  .cloud.med { width:200px; height:70px; top:18%; left:40%; animation-duration:22s; opacity:0.95; }
+  @keyframes cloudMove{
+    0%{ transform: translateX(-40vw) }
+    100%{ transform: translateX(40vw) }
+  }
+
+  /* Parallax SVG layers container */
+  .layers {
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:6%;
+    height:60%;
+    pointer-events:none;
+    overflow:visible;
+  }
+
+  svg { width:100%; height:100%; display:block; }
+
+  /* Layer movement */
+  .layer {
+    transform-origin:center;
+    will-change: transform;
+  }
+
+  /* subtle horizontal sway */
+  @keyframes swayFar{0%{transform:translateX(0)}50%{transform:translateX(-8px)}100%{transform:translateX(0)}}
+  @keyframes swayMid{0%{transform:translateX(0)}50%{transform:translateX(-14px)}100%{transform:translateX(0)}}
+  @keyframes swayNear{0%{transform:translateX(0)}50%{transform:translateX(-24px)}100%{transform:translateX(0)}}
+
+  .layer.far { animation: swayFar 12s ease-in-out infinite; opacity:0.95 }
+  .layer.mid { animation: swayMid 10s ease-in-out infinite; opacity:0.98 }
+  .layer.near { animation: swayNear 8s ease-in-out infinite; opacity:1 }
+
+  /* Houses bobbing */
+  .house { transform-origin: center bottom; animation: houseBob 6s ease-in-out infinite; }
+  @keyframes houseBob{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+
+  /* Foreground grass */
+  .ground {
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:12vh;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.04));
+    pointer-events:none;
+  }
+
+  /* Card for controls and title */
+  .ui {
+    position:absolute;
+    top:6%;
+    right:6%;
+    background: rgba(255,255,255,0.78);
+    backdrop-filter: blur(6px);
+    border-radius:14px;
+    padding:14px 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    text-align:center;
+    min-width:220px;
+    z-index:30;
+  }
+  .title {
+    font-weight:700;
+    color:var(--accent);
+    font-size:1.05rem;
+    margin-bottom:8px;
+  }
+  .subtitle{
+    font-size:0.82rem;
+    color:#6b4a5a;
+    margin-bottom:8px;
+  }
+
+  /* big center header text (animated & pulsing) */
+  .hero {
+    position:absolute;
+    left:50%;
+    top:22%;
+    transform:translateX(-50%);
+    z-index:25;
+    text-align:center;
+    pointer-events:none;
+    width:100%;
+    max-width:900px;
+  }
+  .hero h1 {
+    margin:0;
+    font-size: clamp(28px, 6vw, 56px);
+    letter-spacing:1px;
+    color:#6a133b;
+    text-shadow: 0 6px 18px rgba(230,120,170,0.18), 0 2px 6px rgba(255,255,255,0.6);
+    transition: transform 160ms linear;
+    will-change: transform, text-shadow;
+  }
+  .hero p {
+    margin-top:10px;
+    font-size: clamp(12px, 1.6vw, 18px);
+    color:#5b2a3a;
+    opacity:0.95;
+  }
+
+  /* Controls */
+  .controls {
+    display:flex;
+    gap:8px;
+    align-items:center;
+    justify-content:center;
+    margin-top:8px;
+  }
+  .btn {
+    background:linear-gradient(180deg,#fff 0%, #ffe8f3 100%);
+    border:1px solid rgba(214,51,132,0.12);
+    padding:8px 12px;
+    border-radius:10px;
+    box-shadow: 0 6px 12px rgba(214,51,132,0.06);
+    cursor:pointer;
+    font-weight:600;
+    color:var(--accent);
+  }
+  .btn:active{ transform:translateY(1px) }
+
+  /* small visualizer canvas */
+  #viz {
+    width:100%;
+    height:60px;
+    display:block;
+    margin-top:10px;
+    background:transparent;
+  }
+
+  /* responsive tweaks */
+  @media (max-width:700px){
+    .ui { right:4%; top:4%; padding:10px; min-width:180px; }
+    .hero { top:18% }
+  }
+
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="scene" aria-hidden="false">
+
+      <!-- decorative sun -->
+      <div class="sun" aria-hidden="true"></div>
+
+      <!-- clouds -->
+      <div class="cloud small" aria-hidden="true"></div>
+      <div class="cloud med" aria-hidden="true"></div>
+      <div class="cloud" aria-hidden="true"></div>
+
+      <!-- big centered animated text -->
+      <div class="hero" role="heading" aria-level="1">
+        <h1 id="heroText">🎵 Musik Seperti Ini</h1>
+        <p id="heroSub">Latar pink — bukit, gunung, perumahan — dengan animasi</p>
+      </div>
+
+      <!-- parallax layered SVG scene -->
+      <div class="layers" role="img" aria-label="Pemandangan gunung dan perumahan bergaya">
+        <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" >
+          <!-- Far mountains (layer.far) -->
+          <g class="layer far" transform="translate(0,10)">
+            <path d="M0 420 C120 300 260 330 380 420 C520 520 620 420 760 420 C880 420 1000 340 1200 420 L1200 600 L0 600 Z"
+                  fill="#ffd7e7"/>
+            <path d="M120 440 C220 360 340 380 460 440 C600 520 700 430 860 440 C980 450 1100 390 1200 440 L1200 600 L0 600 Z"
+                  fill="#ffc0db" opacity="0.9"/>
+          </g>
+
+          <!-- Mid mountains (layer.mid) -->
+          <g class="layer mid" transform="translate(0,40)">
+            <path d="M0 480 C90 370 200 400 310 480 C420 560 560 470 720 480 C840 490 980 420 1200 480 L1200 600 L0 600 Z"
+                  fill="#ff9fc5"/>
+            <path d="M60 520 C140 440 240 460 360 520 C480 580 640 500 780 520 C920 540 1040 480 1200 520 L1200 600 L0 600 Z"
+                  fill="#ff85b8" opacity="0.95"/>
+          </g>
+
+          <!-- Near hills + houses (layer.near) -->
+          <g class="layer near" transform="translate(0,90)">
+            <!-- Hills -->
+            <path d="M0 540 C140 460 280 500 420 540 C560 580 740 520 920 540 C1040 555 1200 540 1200 600 L0 600 Z"
+                  fill="#ff7fb0"/>
+            <!-- Houses row -->
+            <!-- House 1 -->
+            <g class="house" transform="translate(110,460)">
+              <rect x="0" y="0" width="70" height="44" rx="6" fill="#fff7fb"/>
+              <polygon points="-6,0 35,-30 76,0" fill="#d33a7a"/>
+              <rect x="44" y="18" width="18" height="18" rx="2" fill="#ffd9ea"/>
+            </g>
+            <!-- House 2 -->
+            <g class="house" transform="translate(220,460)">
+              <rect x="0" y="0" width="62" height="40" rx="6" fill="#fff7fb"/>
+              <polygon points="-6,0 25,-26 68,0" fill="#c73770"/>
+              <rect x="12" y="14" width="16" height="20" rx="2" fill="#ffd9ea"/>
+            </g>
+            <!-- House 3 -->
+            <g class="house" transform="translate(330,460)">
+              <rect x="0" y="0" width="78" height="46" rx="6" fill="#fff7fb"/>
+              <polygon points="-6,0 30,-30 86,0" fill="#e54b8c"/>
+              <rect x="20" y="18" width="20" height="20" rx="2" fill="#ffd9ea"/>
+            </g>
+            <!-- more houses smaller -->
+            <g class="house" transform="translate(580,470) scale(0.8)">
+              <rect x="0" y="0" width="64" height="40" rx="6" fill="#fff7fb"/>
+              <polygon points="-6,0 28,-24 70,0" fill="#d94780"/>
+            </g>
+            <g class="house" transform="translate(720,470) scale(0.9)">
+              <rect x="0" y="0" width="58" height="36" rx="6" fill="#fff7fb"/>
+              <polygon points="-6,0 26,-22 64,0" fill="#c13a6c"/>
+            </g>
+
+            <!-- little trees -->
+            <g transform="translate(460,480)">
+              <circle cx="8" cy="8" r="10" fill="#ffecf3"/>
+              <rect x="6" y="18" width="4" height="12" rx="1" fill="#9b5a5a"/>
+            </g>
+
+            <g transform="translate(820,480)">
+              <circle cx="8" cy="8" r="10" fill="#ffecf3"/>
+              <rect x="6" y="18" width="4" height="12" rx="1" fill="#9b5a5a"/>
+            </g>
+
+          </g>
+        </svg>
+      </div>
+
+      <div class="ground" aria-hidden="true"></div>
+    </div>
+
+    <!-- UI controls -->
+    <div class="ui" role="region" aria-label="Kontrol musik">
+      <div class="title">Musik — Latar Pink</div>
+      <div class="subtitle">Ganti file audio: <strong>lagu.mp3</strong></div>
+      <div class="controls">
+        <button class="btn" id="playBtn" aria-pressed="false">Play</button>
+        <button class="btn" id="pauseBtn">Pause</button>
+        <button class="btn" id="stopBtn">Stop</button>
+      </div>
+
+      <canvas id="viz" width="600" height="60" aria-hidden="true"></canvas>
+
+      <div style="font-size:12px;margin-top:8px;color:#6b4a5a">Jika tidak terdengar, pastikan file <code>lagu.mp3</code> ada.</div>
+    </div>
+  </div>
+
+  <!-- Hidden audio element (replace 'lagu.mp3' with filemu) -->
+  <audio id="audio" src="lagu.mp3" crossorigin="anonymous" preload="auto" loop></audio>
+
+<script>
+/*
+  Interaktivitas & Visualizer
+  - Menghubungkan <audio> ke Web Audio API Analyzer
+  - Menggambar bar visualizer dan mem-pulse teks utama sesuai level audio
+  - Kontrol Play / Pause / Stop
+*/
+
+const audioEl = document.getElementById('audio');
+const playBtn = document.getElementById('playBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const stopBtn = document.getElementById('stopBtn');
+const heroText = document.getElementById('heroText');
+const heroSub = document.getElementById('heroSub');
+const canvas = document.getElementById('viz');
+const ctx = canvas.getContext('2d');
+
+let audioCtx, analyser, sourceNode, dataArray, animationId;
+let isRunning = false;
+
+function initAudio(){
+  if (audioCtx) return;
+
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 256;
+  const bufferLength = analyser.frequencyBinCount;
+  dataArray = new Uint8Array(bufferLength);
+
+  sourceNode = audioCtx.createMediaElementSource(audioEl);
+  sourceNode.connect(analyser);
+  analyser.connect(audioCtx.destination);
+}
+
+function startVisuals(){
+  initAudio();
+  isRunning = true;
+  function draw(){
+    analyser.getByteFrequencyData(dataArray);
+    const bufferLength = dataArray.length;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // draw bars
+    const barWidth = (canvas.width / bufferLength) * 1.2;
+    let x = 0;
+    let sum = 0;
+    for(let i=0;i<bufferLength;i++){
+      const v = dataArray[i] / 255;
+      sum += v;
+      const barHeight = v * canvas.height;
+      // subtle gradient fill (do not set colors by requirement unless asked; using alpha-based fills)
+      ctx.fillStyle = `rgba(214,51,132,${0.18 + v*0.55})`;
+      ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+      x += barWidth + 1;
+    }
+
+    // compute amplitude for pulsing text
+    const avg = sum / bufferLength;
+    pulseText(avg);
+    animationId = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function stopVisuals(){
+  isRunning = false;
+  if (animationId) cancelAnimationFrame(animationId);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // reset hero transform
+  heroText.style.transform = 'scale(1)';
+  heroText.style.textShadow = '0 6px 18px rgba(230,120,170,0.18), 0 2px 6px rgba(255,255,255,0.6)';
+}
+
+function pulseText(level){
+  // level between ~0..0.5+; scale between 1 and 1.18
+  const scale = 1 + Math.min(0.6, level * 1.8);
+  heroText.style.transform = `scale(${scale}) translateZ(0)`;
+  // more glow at higher level
+  const glow = Math.min(30, 6 + level * 120);
+  heroText.style.textShadow = `0 ${Math.round(glow/2)}px ${Math.round(glow)}px rgba(230,120,170,0.22), 0 2px 6px rgba(255,255,255,0.6)`;
+}
+
+playBtn.addEventListener('click', async () => {
+  try{
+    // resume audio context on user gesture
+    initAudio();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    await audioEl.play();
+    playBtn.setAttribute('aria-pressed','true');
+    startVisuals();
+  }catch(e){
+    console.warn('play failed', e);
+  }
+});
+pauseBtn.addEventListener('click', () => {
+  audioEl.pause();
+  playBtn.setAttribute('aria-pressed','false');
+  stopVisuals();
+});
+stopBtn.addEventListener('click', () => {
+  audioEl.pause();
+  audioEl.currentTime = 0;
+  playBtn.setAttribute('aria-pressed','false');
+  stopVisuals();
+});
+
+// Auto-start if allowed by browser (some block autoplay)
+audioEl.addEventListener('play', () => {
+  try{ initAudio(); startVisuals(); }catch(e){}
+});
+audioEl.addEventListener('pause', () => stopVisuals());
+
+// Extra subtle animation sync for background layers based on audio energy
+function animateParallax(){
+  const layersFar = document.querySelectorAll('.layer.far');
+  const layersMid = document.querySelectorAll('.layer.mid');
+  const layersNear = document.querySelectorAll('.layer.near');
+
+  function tick(){
+    if (!analyser || !dataArray) { requestAnimationFrame(tick); return; }
+    analyser.getByteFrequencyData(dataArray);
+    // average low frequencies
+    let lowSum = 0;
+    for(let i=0;i<Math.floor(dataArray.length*0.25); i++) lowSum += dataArray[i];
+    const lowAvg = lowSum / (dataArray.length*0.25) / 255; // 0..1
+
+    // apply small vertical parallax based on lowAvg
+    layersFar.forEach(el => el.style.transform = `translateY(${3 * lowAvg}px)`);
+    layersMid.forEach(el => el.style.transform = `translateY(${6 * lowAvg}px)`);
+    layersNear.forEach(el => el.style.transform = `translateY(${10 * lowAvg}px)`);
+
+    requestAnimationFrame(tick);
+  }
+  tick();
+}
+animateParallax();
+
+/* Accessibility: if audio file missing, show hint */
+audioEl.addEventListener('error', () => {
+  heroSub.textContent = 'Audio tidak ditemukan — letakkan file bernama "lagu.mp3" di folder yang sama.';
+  heroSub.style.color = '#7a3b4a';
+});
+
+/* Helpful: try to autoplay once (most mobile/desktop block unless user interacted) */
+window.addEventListener('load', () => {
+  // resize canvas to UI width
+  canvas.width = canvas.clientWidth * devicePixelRatio;
+  canvas.height = canvas.clientHeight * devicePixelRatio;
+  if (audioEl.readyState >= 2){
+    // try autoplay (will often be blocked)
+    audioEl.play().then(()=>{ /* ok */ }).catch(()=>{ /* blocked */ });
+  }
+});
+</script>
+</body>
+</html>
